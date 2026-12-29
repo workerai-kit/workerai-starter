@@ -1,0 +1,24 @@
+{
+  "name": "workerai-kit-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free MIT-licensed Cloudflare Workers + Hono + Workers AI + D1 streaming chat starter.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "hono": "^4.7.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250303.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8",
+    "wrangler": "^4.0.0"
+  }
+}

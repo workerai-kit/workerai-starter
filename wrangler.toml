@@ -1,0 +1,49 @@
+# WorkerAI Kit free starter.
+# The public demo is deployed as "workerai-demo"; rename if you deploy your own copy.
+name = "workerai-kit-starter"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+[ai]
+binding = "AI"
+
+# Optional: conversation persistence. The demo runs without D1.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "workerai-starter-db"
+# database_id = "00000000-0000-0000-0000-000000000000"
+# migrations_dir = "migrations"
+
+# Optional strict counters (D1). Without it, the checks below still apply.
+# [[d1_databases]]
+# binding = "LIMITS"
+# database_name = "workerai-demo-limits"
+# database_id = "<your-d1-id>"
+
+# Abuse protection (Workers Rate Limiting binding, free, no storage needed).
+# Per IP: 5 chat requests per 60 seconds (counted per Cloudflare location).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1301"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Whole demo: 30 chat requests per 60 seconds (counted per Cloudflare location).
+[[ratelimits]]
+name = "GLOBAL_RATE_LIMITER"
+namespace_id = "1302"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[vars]
+AI_MODEL = "@cf/ibm-granite/granite-4.0-h-micro"
+DEMO_MODE = "true"
+MAX_OUTPUT_TOKENS = "256"
+PRO_CHECKOUT_URL = "https://buy.stripe.com/8x228tcl53TldwGf987Zu00"
+SUPPORT_EMAIL = "support@chacydigital.com"
+# Set to "" to hide the GitHub link until the repo is published.
+GITHUB_REPO_URL = "https://github.com/workerai-kit/workerai-starter"
