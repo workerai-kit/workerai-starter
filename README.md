@@ -1,4 +1,6 @@
-# WorkerAI Kit — Free Open-Core Starter
+# Open-source Cloudflare Workers AI chat starter: Hono, Workers AI streaming, D1, rate limiting
+
+**Live demo:** https://workerai-demo.workerai-kit.workers.dev
 
 A clean, minimal TypeScript starter for building streaming AI web apps on **Cloudflare Workers**, **Hono**, **Cloudflare Workers AI**, and **Cloudflare D1**.
 

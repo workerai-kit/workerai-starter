@@ -16,12 +16,40 @@ export interface Env {
   PRO_CHECKOUT_URL?: string;
   SUPPORT_EMAIL?: string;
   GITHUB_REPO_URL?: string;
+  /**
+   * Public URL of this deployment, e.g. "https://example.workers.dev". When set, the landing page
+   * gets SEO metadata (title, description, canonical, Open Graph/Twitter) and the "What's in it"
+   * section. Unset by default so a fresh clone serves a plain page.
+   */
+  SITE_URL?: string;
   MAX_OUTPUT_TOKENS?: string;
 }
 
 export const DEFAULT_CHECKOUT_URL = "https://buy.stripe.com/8x228tcl53TldwGf987Zu00";
 export const DEFAULT_SUPPORT_EMAIL = "support@chacydigital.com";
 export const DEFAULT_GITHUB_REPO_URL = "https://github.com/workerai-kit/workerai-starter";
+
+/** Normalizes SITE_URL to an origin (scheme + host), or "" if unset or not an http(s) URL. */
+export function siteOrigin(value: string | undefined): string {
+  const raw = (value || "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    return url.origin;
+  } catch {
+    return "";
+  }
+}
+
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 // Small, inexpensive Workers AI model.
 const DEFAULT_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";
@@ -131,9 +159,30 @@ export function createApp() {
     const proCheckoutUrl = c.env.PRO_CHECKOUT_URL || DEFAULT_CHECKOUT_URL;
     const supportEmail = c.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
     const githubRepoUrl = c.env.GITHUB_REPO_URL ?? DEFAULT_GITHUB_REPO_URL;
+    const siteUrl = siteOrigin(c.env.SITE_URL);
     return c.html(
-      renderLandingHtml({ proCheckoutUrl, demoMode, model, supportEmail, githubRepoUrl })
+      renderLandingHtml({ proCheckoutUrl, demoMode, model, supportEmail, githubRepoUrl, siteUrl })
     );
+  });
+
+  // Base URL for robots.txt and sitemap.xml: SITE_URL when set, otherwise the request origin.
+  const seoBase = (env: Env, requestUrl: string) => siteOrigin(env.SITE_URL) || new URL(requestUrl).origin;
+
+  app.get("/robots.txt", (c) => {
+    const base = seoBase(c.env, c.req.url);
+    return c.body("User-agent: *\nAllow: /\n\nSitemap: " + base + "/sitemap.xml\n", 200, {
+      "Content-Type": "text/plain; charset=utf-8",
+    });
+  });
+
+  app.get("/sitemap.xml", (c) => {
+    const base = seoBase(c.env, c.req.url);
+    const xml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      "  <url><loc>" + xmlEscape(base + "/") + "</loc></url>\n" +
+      "</urlset>\n";
+    return c.body(xml, 200, { "Content-Type": "application/xml; charset=utf-8" });
   });
 
   app.get("/api/conversations/:id", async (c) => {

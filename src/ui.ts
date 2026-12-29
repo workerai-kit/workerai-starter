@@ -14,6 +14,12 @@ export function renderLandingHtml(options: {
   supportEmail?: string;
   /** Leave empty to hide the GitHub link (e.g. before the repo is published). */
   githubRepoUrl?: string;
+  /**
+   * Public site URL of this deployment (SITE_URL var). Leave empty for a plain starter page:
+   * the SEO title, meta description, canonical link, Open Graph/Twitter tags and the
+   * "What's in it" section are only rendered when this is set.
+   */
+  siteUrl?: string;
 }): string {
   const checkoutHref = escapeHtml(options.proCheckoutUrl || "https://buy.stripe.com/8x228tcl53TldwGf987Zu00");
   const supportEmail = escapeHtml(options.supportEmail || "support@chacydigital.com");
@@ -23,13 +29,61 @@ export function renderLandingHtml(options: {
     : "";
   const modelLabel = escapeHtml(options.model);
   const modeLabel = options.demoMode ? "Local Demo Stream" : "Cloudflare Workers AI";
+  const siteUrl = (options.siteUrl || "").trim().replace(/\/+$/, "");
+  const branded = siteUrl.length > 0;
+  const title = branded
+    ? "WorkerAI Kit: open-source streaming AI chat starter for Cloudflare Workers"
+    : "WorkerAI Kit — Cloudflare Workers + AI Starter";
+  const description =
+    "Open-source MIT starter for streaming AI chat on Cloudflare Workers: Hono, Workers AI streaming, optional D1 storage, and per-client and global rate limits.";
+  const canonicalHref = escapeHtml(siteUrl + "/");
+  const seoHead = branded
+    ? `
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${canonicalHref}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${canonicalHref}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />`
+    : "";
+  const githubHref = githubUrl ? escapeHtml(githubUrl) : "";
+  const whatsInIt = branded
+    ? `
+    <section class="whats-in-it" id="whats-in-it">
+      <h2>What's in it</h2>
+      <h3>Free starter (MIT)</h3>
+      <ul>
+        <li>TypeScript with Hono on Cloudflare Workers.</li>
+        <li>Workers AI streaming chat. The parser reads both stream formats: older models send {"response": "..."} chunks, newer ones send OpenAI-style {"choices":[{"delta":{"content":"..."}}]} chunks.</li>
+        <li>Optional D1 database for storing conversations and messages.</li>
+        <li>Rate limits: 5 chat requests per minute per client and 30 per minute across the whole deployment.</li>
+        <li>Request caps: 4 KB body, 500-character messages, 256 reply tokens.</li>
+        <li>DEMO_MODE returns a canned stream, so tests and local development don't need an AI binding.</li>
+        <li>No build step: deploy with Wrangler.</li>
+      </ul>
+      <h3>WorkerAI Kit Pro ($99 one-time)</h3>
+      <ul>
+        <li>Magic-link auth with D1 sessions and CSRF protection.</li>
+        <li>Stripe Checkout and signed Stripe webhooks, including full refunds and disputes.</li>
+        <li>Workers AI, OpenAI-compatible and Anthropic providers, with per-user quotas.</li>
+        <li>Email adapters: Resend, Postmark, or console output for development.</li>
+        <li>Admin page.</li>
+        <li>55 automated tests.</li>
+      </ul>
+      <p class="links">${githubHref ? `<a href="${githubHref}" rel="noopener noreferrer" target="_blank">Free starter on GitHub</a> · ` : ""}<a href="${checkoutHref}" rel="noopener noreferrer" target="_blank">Get the Pro kit ($99)</a></p>
+    </section>
+`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WorkerAI Kit — Cloudflare Workers + AI Starter</title>
+  <title>${escapeHtml(title)}</title>${seoHead}
   <style>
     :root {
       --bg: #0b0f17;
@@ -153,6 +207,20 @@ export function renderLandingHtml(options: {
     }
     .pro-callout h2 { margin: 0 0 4px; font-size: 1.05rem; }
     .pro-callout p { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 560px; }
+    .whats-in-it {
+      margin-top: 24px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .whats-in-it h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .whats-in-it h3 { margin: 14px 0 6px; font-size: 0.98rem; }
+    .whats-in-it ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    .whats-in-it li { margin: 3px 0; }
+    .whats-in-it .links { margin: 14px 0 0; }
+    .whats-in-it a { color: var(--accent); }
     footer { margin-top: 28px; color: var(--muted); font-size: 0.82rem; }
     footer a { color: var(--muted); }
     footer a:hover { color: var(--text); }
@@ -195,6 +263,7 @@ export function renderLandingHtml(options: {
       <a class="btn" href="${checkoutHref}" rel="noopener noreferrer" target="_blank">Upgrade to Pro — $99</a>
     </section>
 
+${whatsInIt}
     <footer>
       WorkerAI Kit · Free MIT starter · Support: <a href="mailto:${supportEmail}">${supportEmail}</a> · <a href="${checkoutHref}" rel="noopener noreferrer" target="_blank">Get the Pro kit ($99)</a>${githubLink}<br />
       Public demo: replies are limited to 500 characters per message and are rate limited. Checkout is handled off-site by Stripe.
