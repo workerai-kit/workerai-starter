@@ -20,8 +20,18 @@ export function renderLandingHtml(options: {
    * "What's in it" section are only rendered when this is set.
    */
   siteUrl?: string;
+  /**
+   * Sales page URL (SALES_URL var), used only by the public demo. When set, the Pro links point
+   * there instead of straight to checkout, the buttons use the sales site's teal, and the
+   * canonical link and og:url point at the sales page. Leave empty for the generic starter.
+   */
+  salesUrl?: string;
 }): string {
-  const checkoutHref = escapeHtml(options.proCheckoutUrl || "https://buy.stripe.com/8x228tcl53TldwGf987Zu00");
+  const salesUrl = (options.salesUrl || "").trim().replace(/\/+$/, "");
+  const demoSite = salesUrl.length > 0;
+  const checkoutHref = escapeHtml(
+    demoSite ? salesUrl : options.proCheckoutUrl || "https://buy.stripe.com/8x228tcl53TldwGf987Zu00"
+  );
   const supportEmail = escapeHtml(options.supportEmail || "support@chacydigital.com");
   const githubUrl = (options.githubRepoUrl || "").trim();
   const githubLink = githubUrl
@@ -36,11 +46,13 @@ export function renderLandingHtml(options: {
     : "WorkerAI Kit — Cloudflare Workers + AI Starter";
   const description =
     "Open-source MIT starter for streaming AI chat on Cloudflare Workers: Hono, Workers AI streaming, optional D1 storage, and per-client and global rate limits.";
-  const canonicalHref = escapeHtml(siteUrl + "/");
+  const canonicalHref = escapeHtml((demoSite ? salesUrl : siteUrl) + "/");
+  const canonicalTags = `
+  <link rel="canonical" href="${canonicalHref}" />`;
   const seoHead = branded
     ? `
   <meta name="description" content="${escapeHtml(description)}" />
-  <link rel="canonical" href="${canonicalHref}" />
+${canonicalTags}
   <meta property="og:type" content="website" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
@@ -48,7 +60,9 @@ export function renderLandingHtml(options: {
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />`
-    : "";
+    : demoSite
+      ? canonicalTags
+      : "";
   const githubHref = githubUrl ? escapeHtml(githubUrl) : "";
   const whatsInIt = branded
     ? `
@@ -223,7 +237,13 @@ export function renderLandingHtml(options: {
     .whats-in-it a { color: var(--accent); }
     footer { margin-top: 28px; color: var(--muted); font-size: 0.82rem; }
     footer a { color: var(--muted); }
-    footer a:hover { color: var(--text); }
+    footer a:hover { color: var(--text); }${
+      demoSite
+        ? `
+    .btn { background: #2dd4bf; color: #042f2e; }
+    .btn:hover { background: #5eead4; }`
+        : ""
+    }
   </style>
 </head>
 <body>

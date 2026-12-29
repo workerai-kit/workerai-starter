@@ -22,6 +22,14 @@ export interface Env {
    * section. Unset by default so a fresh clone serves a plain page.
    */
   SITE_URL?: string;
+  /**
+   * Sales page URL, set only on the public demo (e.g. "https://workerai.chacydigital.com").
+   * When set, the Pro links go to the sales page, the buttons use the sales site's teal, the
+   * canonical link and og:url point at the sales page, the landing page is sent with
+   * "X-Robots-Tag: noindex", and sitemap.xml lists no URLs so the demo is not advertised as
+   * the primary page. Unset by default so a fresh clone is unchanged.
+   */
+  SALES_URL?: string;
   MAX_OUTPUT_TOKENS?: string;
 }
 
@@ -160,9 +168,12 @@ export function createApp() {
     const supportEmail = c.env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
     const githubRepoUrl = c.env.GITHUB_REPO_URL ?? DEFAULT_GITHUB_REPO_URL;
     const siteUrl = siteOrigin(c.env.SITE_URL);
-    return c.html(
-      renderLandingHtml({ proCheckoutUrl, demoMode, model, supportEmail, githubRepoUrl, siteUrl })
-    );
+    const salesUrl = siteOrigin(c.env.SALES_URL);
+    const html = renderLandingHtml({ proCheckoutUrl, demoMode, model, supportEmail, githubRepoUrl, siteUrl, salesUrl });
+    if (salesUrl) {
+      return c.html(html, 200, { "X-Robots-Tag": "noindex" });
+    }
+    return c.html(html);
   });
 
   // Base URL for robots.txt and sitemap.xml: SITE_URL when set, otherwise the request origin.
@@ -176,11 +187,13 @@ export function createApp() {
   });
 
   app.get("/sitemap.xml", (c) => {
-    const base = seoBase(c.env, c.req.url);
+    // With SALES_URL set (public demo), the sitemap lists nothing: the demo is noindex and the
+    // sales page is the primary page.
+    const base = siteOrigin(c.env.SALES_URL) ? "" : seoBase(c.env, c.req.url);
     const xml =
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      "  <url><loc>" + xmlEscape(base + "/") + "</loc></url>\n" +
+      (base ? "  <url><loc>" + xmlEscape(base + "/") + "</loc></url>\n" : "") +
       "</urlset>\n";
     return c.body(xml, 200, { "Content-Type": "application/xml; charset=utf-8" });
   });
