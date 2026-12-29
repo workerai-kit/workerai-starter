@@ -1,5 +1,9 @@
 # Open-source Cloudflare Workers AI chat starter: Hono, Workers AI streaming, D1, rate limiting
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/workerai-kit/workerai-starter)
+
+Deploys the free starter to your own Cloudflare account. It starts in demo mode (canned replies); to use live Workers AI, set `DEMO_MODE = "false"` in `wrangler.toml` in your new copy and push, or redeploy.
+
 **Live demo:** https://workerai-demo.workerai-kit.workers.dev
 
 A clean, minimal TypeScript starter for building streaming AI web apps on **Cloudflare Workers**, **Hono**, **Cloudflare Workers AI**, and **Cloudflare D1**.
