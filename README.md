@@ -2,7 +2,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/workerai-kit/workerai-starter)
 
-Deploys the free starter to your own Cloudflare account. It starts in demo mode (canned replies); to use live Workers AI, set `DEMO_MODE = "false"` in `wrangler.toml` in your new copy and push, or redeploy.
+Deploys the free starter to your own Cloudflare account with live Workers AI.
 
 **Live demo:** https://workerai-demo.workerai-kit.workers.dev
 
@@ -28,7 +28,11 @@ npm test
 npm run dev
 ```
 
-Open `http://localhost:8787` to test the live SSE streaming chat in demo mode.
+Open `http://localhost:8787` to test the SSE streaming chat.
+
+`npm run dev` runs in demo mode (canned replies), no login needed.
+
+For live Workers AI locally: `npx wrangler login`, then `npm run dev:live`.
 
 ## Deploy to Cloudflare Workers
 
@@ -38,7 +42,7 @@ Open `http://localhost:8787` to test the live SSE streaming chat in demo mode.
    npm run db:migrate:remote
    ```
    Without D1 the chat still works; conversations just aren't stored.
-2. Set `DEMO_MODE = "false"` in `wrangler.toml` to use live Cloudflare Workers AI.
+2. Deployed copies use live Cloudflare Workers AI by default (`DEMO_MODE = "false"` in `wrangler.toml`). Set `DEMO_MODE = "true"` if you want canned demo replies instead.
 3. Set your own `PRO_CHECKOUT_URL`, `SUPPORT_EMAIL` and `GITHUB_REPO_URL` in `wrangler.toml` (use `GITHUB_REPO_URL = ""` to hide the GitHub link).
 4. Deploy:
    ```bash

@@ -41,7 +41,7 @@ namespace_id = "1302"
 
 [vars]
 AI_MODEL = "@cf/ibm-granite/granite-4.0-h-micro"
-DEMO_MODE = "true"
+DEMO_MODE = "false"
 MAX_OUTPUT_TOKENS = "256"
 PRO_CHECKOUT_URL = "https://buy.stripe.com/8x228tcl53TldwGf987Zu00"
 SUPPORT_EMAIL = "support@chacydigital.com"

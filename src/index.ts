@@ -33,9 +33,9 @@ export interface Env {
   MAX_OUTPUT_TOKENS?: string;
 }
 
-export const DEFAULT_CHECKOUT_URL = "https://buy.stripe.com/8x228tcl53TldwGf987Zu00";
-export const DEFAULT_SUPPORT_EMAIL = "support@chacydigital.com";
-export const DEFAULT_GITHUB_REPO_URL = "https://github.com/workerai-kit/workerai-starter";
+const DEFAULT_CHECKOUT_URL = "https://buy.stripe.com/8x228tcl53TldwGf987Zu00";
+const DEFAULT_SUPPORT_EMAIL = "support@chacydigital.com";
+const DEFAULT_GITHUB_REPO_URL = "https://github.com/workerai-kit/workerai-starter";
 
 /** Normalizes SITE_URL to an origin (scheme + host), or "" if unset or not an http(s) URL. */
 export function siteOrigin(value: string | undefined): string {
@@ -68,8 +68,8 @@ const DEFAULT_MAX_OUTPUT_TOKENS = 256;
 const MAX_HISTORY_MESSAGES = 6;
 
 // In-memory per-IP fallback limiter (per isolate; best effort).
-export const MEMORY_LIMIT_PER_WINDOW = 5;
-export const MEMORY_WINDOW_MS = 60_000;
+const MEMORY_LIMIT_PER_WINDOW = 5;
+const MEMORY_WINDOW_MS = 60_000;
 const memoryHits = new Map<string, number[]>();
 
 export function checkMemoryRateLimit(key: string, now = Date.now()): boolean {
@@ -94,9 +94,9 @@ export function resetMemoryRateLimit(): void {
 }
 
 
-export const PER_CLIENT_LIMIT = 5;
-export const GLOBAL_LIMIT = 30;
-export const LIMIT_WINDOW_MS = 60_000;
+const PER_CLIENT_LIMIT = 5;
+const GLOBAL_LIMIT = 30;
+const LIMIT_WINDOW_MS = 60_000;
 
 /**
  * Strict fixed-window counter in D1 (atomic upsert). Returns true if the request is allowed.

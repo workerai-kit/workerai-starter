@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Free MIT-licensed Cloudflare Workers + Hono + Workers AI + D1 streaming chat starter.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local --var DEMO_MODE:true",
+    "dev:live": "wrangler dev --var DEMO_MODE:false",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
