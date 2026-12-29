@@ -61,4 +61,4 @@ Open `http://localhost:8787` to test the live SSE streaming chat in demo mode.
 | Protected Admin Dashboard + Security Headers + JSON Logger | — | Yes |
 | 15-Minute Quickstart + Architecture Docs + Full Test Suite | Basic | Full |
 
-Ready to skip 20–40 hours of edge auth, billing, and quota plumbing? **[Get WorkerAI Pro Kit ($99)](https://buy.stripe.com/8x228tcl53TldwGf987Zu00)** (checkout handled off-site by Stripe).
+Need edge auth, billing, and quota plumbing already wired in? **[Get WorkerAI Pro Kit ($99)](https://buy.stripe.com/8x228tcl53TldwGf987Zu00)** (checkout handled off-site by Stripe).
